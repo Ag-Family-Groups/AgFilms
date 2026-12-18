@@ -57,6 +57,10 @@
                     <span class="google-mark" aria-hidden="true">G</span>
                     <span id="googleButtonLabel">Continue with Google</span>
                 </button>
+                <button class="guest-button" id="guestSignInButton" type="button">
+                    <span>Continue as guest</span>
+                    <span aria-hidden="true">→</span>
+                </button>
 
                 <p class="message" id="authMessage" role="status" aria-live="polite"></p>
                 <p class="privacy-note">Passwords are handled by Firebase Authentication and are never saved in your profile data.</p>
@@ -72,7 +76,7 @@
             const message = document.getElementById("authMessage");
             message.textContent = "Firebase sign-in needs a web server. Open this site through localhost or its hosted URL, not directly as a file.";
             message.classList.add("is-error");
-            document.querySelectorAll(".mode-button, #submitButton, #googleSignInButton").forEach((button) => {
+            document.querySelectorAll(".mode-button, #submitButton, #googleSignInButton, #guestSignInButton").forEach((button) => {
                 button.disabled = true;
             });
         }
