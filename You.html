@@ -15,7 +15,16 @@
 
     <section class="profile-card" aria-labelledby="profileTitle">
       <p class="profile-eyebrow"><span class="profile-status-dot"></span> AGFILMS ACCOUNT</p>
-      <h1 id="profileTitle">Your profile</h1>
+      <div class="profile-title-row">
+        <h1 id="profileTitle">Your profile</h1>
+        <button class="settings-open-button" id="openSettingsButton" type="button"
+          aria-label="Open profile settings" aria-haspopup="dialog" aria-controls="settingsDialog" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+          </svg>
+        </button>
+      </div>
       <p class="profile-subtitle" id="profileStatus" role="status" aria-live="polite">Checking your sign-in…</p>
 
       <div id="signedOutView" class="profile-signed-out" hidden>
@@ -25,7 +34,10 @@
 
       <div id="signedInView" hidden>
         <div class="profile-identity">
-          <div class="profile-avatar" id="profileAvatar" aria-hidden="true">A</div>
+          <div class="profile-avatar" id="profileAvatar">
+            <img id="profilePhoto" alt="" hidden>
+            <span id="profileInitial" aria-hidden="true">A</span>
+          </div>
           <div class="profile-identity-copy">
             <h2 id="profileName">Loading profile…</h2>
             <p id="profileEmail"></p>
@@ -43,8 +55,81 @@
           </div>
         </dl>
 
-        <p class="profile-error" id="profileError" role="alert" hidden></p>
-        <button class="profile-action profile-signout" id="signOutButton" type="button">Sign out</button>
+        <section class="profile-quick-settings" aria-label="Profile controls">
+          <label class="theme-setting profile-theme-setting" for="themeSelect">
+            <span>App appearance</span>
+            <select id="themeSelect">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </label>
+          <button class="profile-action profile-signout" id="signOutButton" type="button">Sign out</button>
+          <p class="profile-action-status" id="profileActionStatus" role="status" aria-live="polite" hidden></p>
+        </section>
+
+        <dialog class="profile-settings-dialog" id="settingsDialog" aria-labelledby="profileSettingsTitle">
+          <div class="settings-dialog-content">
+            <header class="settings-dialog-header">
+              <div>
+                <p class="profile-eyebrow">ACCOUNT</p>
+                <h2 id="profileSettingsTitle">Profile settings</h2>
+              </div>
+              <button class="settings-close-button" id="closeSettingsButton" type="button" aria-label="Close settings">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </header>
+
+            <section class="profile-settings">
+              <form id="profileEditForm" class="settings-form">
+                <label>
+                  <span>Display name</span>
+                  <input id="profileNameInput" name="displayName" type="text" maxlength="80" autocomplete="name" required>
+                </label>
+                <button class="profile-action" id="saveProfileButton" type="submit">Save display name</button>
+              </form>
+
+              <form id="profilePhotoForm" class="settings-form">
+                <label>
+                  <span>Profile photo</span>
+                  <input id="profilePhotoInput" name="photo" type="file" accept="image/png,image/jpeg,image/webp">
+                </label>
+                <p class="settings-help">PNG, JPG or WebP, up to 5 MB.</p>
+                <button class="profile-action" id="uploadPhotoButton" type="submit">Upload photo</button>
+              </form>
+
+              <form id="emailForm" class="settings-form">
+                <label>
+                  <span>Change email</span>
+                  <input id="newEmail" name="email" type="email" autocomplete="email" placeholder="New email address" required>
+                </label>
+                <button class="profile-action secondary-action" id="changeEmailButton" type="submit">Update email</button>
+              </form>
+
+              <form id="passwordForm" class="settings-form">
+                <label>
+                  <span>New password</span>
+                  <input id="newPassword" name="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+                </label>
+                <label>
+                  <span>Confirm new password</span>
+                  <input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required>
+                </label>
+                <button class="profile-action secondary-action" id="changePasswordButton" type="submit">Update password</button>
+              </form>
+
+              <p class="settings-status" id="settingsStatus" role="status" aria-live="polite" hidden></p>
+            </section>
+            <p class="profile-error" id="profileError" role="alert" hidden></p>
+          </div>
+        </dialog>
+      </div>
+    </section>
+
+    <section class="developer-card" aria-label="Site developer">
+      <img src="logo.png" alt="AgFilms logo" class="developer-photo">
+      <div>
+        <p>DEVELOPER</p>
+        <h2>Alekh Gupta</h2>
       </div>
     </section>
   </main>
