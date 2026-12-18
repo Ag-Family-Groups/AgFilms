@@ -12,7 +12,6 @@
  
  
  
- 
  <!-- Using In Header -->
  
  <header class="glass-header" id="glassHeader">
@@ -35,7 +34,7 @@
     <h1>Welcome</h1>
     <h2>Beta Project Live....</h2>
     <p>Coming Soon....</p>
-    <p><a href="Login.html">Open the liquid glass sign-in page</a></p>
+  
 </main>
 
  
@@ -307,6 +306,41 @@ document.addEventListener("DOMContentLoaded", function () {
     .liquid-navbar.iframe-glass-navbar .nav-link {
         color: white !important;
     }
+
+    .liquid-navbar .nav-link {
+        transition:
+            transform .28s cubic-bezier(.22, 1, .36, 1),
+            background-color .42s cubic-bezier(.22, 1, .36, 1),
+            border-color .42s ease,
+            box-shadow .42s cubic-bezier(.22, 1, .36, 1),
+            color .3s ease;
+    }
+
+    .liquid-navbar:not(.is-pressed):not(.is-dragging) .nav-item.active .nav-link {
+        color: #fff;
+        background: rgba(0, 0, 0, .42);
+        border: 1px solid rgba(255, 255, 255, .22);
+        border-radius: 18px;
+        box-shadow:
+            inset 0 1px 2px rgba(255, 255, 255, .14),
+            0 4px 12px rgba(0, 0, 0, .2);
+    }
+
+    .liquid-navbar:not(.is-pressed):not(.is-dragging) .nav-item.active .nav-icon,
+    .liquid-navbar:not(.is-pressed):not(.is-dragging) .nav-item.active .nav-label {
+        color: #fff;
+    }
+
+    .liquid-navbar:not(.is-pressed):not(.is-dragging) .water-drop-bubble {
+        opacity: 0 !important;
+        visibility: hidden !important;
+    }
+
+    .liquid-navbar.is-pressed .water-drop-bubble,
+    .liquid-navbar.is-dragging .water-drop-bubble {
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
 </style>
 
 <script>
@@ -388,7 +422,7 @@ document.addEventListener("DOMContentLoaded", function () {
           <li class="nav-item" data-index="0">
               <a href="https://t0ws8qsr-5501.inc1.devtunnels.ms/" class="nav-link">
                   <i class="nav-icon">🔴</i>
-                  <span class="nav-label">Live</span>
+                  <span class="nav-label">Project</span>
               </a>
           </li>
           
@@ -415,7 +449,8 @@ document.addEventListener("DOMContentLoaded", function () {
           
           <li class="nav-item" data-index="4">
               <a href="You.html" class="nav-link">
-                  <b class="nav-icon">♙</b>
+                  <img class="nav-icon nav-profile-photo" alt="" hidden>
+                  <b class="nav-icon nav-profile-fallback">♙</b>
                   <span class="nav-label">You</span>
               </a>
           </li>
