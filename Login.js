@@ -2,9 +2,9 @@ import { firebaseConfig } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {
     createUserWithEmailAndPassword,
-    getAdditionalUserInfo,
     getAuth,
     GoogleAuthProvider,
+    signInAnonymously,
     signInWithEmailAndPassword,
     signInWithPopup,
     updateProfile
@@ -26,11 +26,20 @@ const submitButton = document.getElementById("submitButton");
 const submitLabel = document.getElementById("submitLabel");
 const googleSignInButton = document.getElementById("googleSignInButton");
 const googleButtonLabel = document.getElementById("googleButtonLabel");
+const guestSignInButton = document.getElementById("guestSignInButton");
 const pageTitle = document.getElementById("pageTitle");
 const formIntro = document.getElementById("formIntro");
 const message = document.getElementById("authMessage");
 
 let mode = "login";
+
+function getPostLoginUrl(profileSyncFailed = false) {
+    if (new URLSearchParams(window.location.search).get("returnTo") === "Service.html") {
+        return "Service.html";
+    }
+
+    return profileSyncFailed ? "You.html?profile-sync=failed" : "You.html";
+}
 
 function showMessage(text, isError = false) {
     message.textContent = text;
@@ -99,19 +108,20 @@ form.addEventListener("submit", async (event) => {
 
     submitButton.disabled = true;
     googleSignInButton.disabled = true;
+    guestSignInButton.disabled = true;
     submitLabel.textContent = mode === "signup" ? "Creating account…" : "Signing in…";
 
     let authenticated = false;
     try {
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
         const email = document.getElementById("email").value.trim();
         const password = passwordInput.value;
         let user;
         let profileSyncFailed = false;
 
         if (mode === "signup") {
+            const db = getFirestore(app);
             const credential = await createUserWithEmailAndPassword(auth, email, password);
             user = credential.user;
             authenticated = true;
@@ -132,25 +142,15 @@ form.addEventListener("submit", async (event) => {
             const credential = await signInWithEmailAndPassword(auth, email, password);
             user = credential.user;
             authenticated = true;
-            try {
-                await setDoc(doc(db, "users", user.uid), {
-                    email: user.email,
-                    ...(user.displayName ? { displayName: user.displayName } : {}),
-                    lastLoginAt: serverTimestamp()
-                }, { merge: true });
-            } catch (error) {
-                profileSyncFailed = true;
-                console.error("Signed in, but the profile could not be updated:", error);
-            }
         }
 
         showMessage(profileSyncFailed
             ? "Sign-in succeeded, but profile data could not sync. Opening your profile."
             : mode === "signup"
                 ? "Account created and profile saved securely."
-                : "You’re signed in. Your profile was updated.");
+                : "You’re signed in. Opening your profile…");
         form.reset();
-        window.location.assign(profileSyncFailed ? "You.html?profile-sync=failed" : "You.html");
+        window.location.assign(getPostLoginUrl(profileSyncFailed));
     } catch (error) {
         console.error("Firebase sign-in failed:", error);
         const detail = getAuthErrorMessage(error);
@@ -160,6 +160,7 @@ form.addEventListener("submit", async (event) => {
     } finally {
         submitButton.disabled = false;
         googleSignInButton.disabled = false;
+        guestSignInButton.disabled = false;
         submitLabel.textContent = mode === "signup" ? "Create account" : "Sign in";
     }
 });
@@ -174,40 +175,52 @@ googleSignInButton.addEventListener("click", async () => {
 
     submitButton.disabled = true;
     googleSignInButton.disabled = true;
+    guestSignInButton.disabled = true;
     googleButtonLabel.textContent = "Connecting to Google…";
 
     try {
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const credential = await signInWithPopup(auth, new GoogleAuthProvider());
-        const user = credential.user;
-        let profileSyncFailed = false;
-
-        try {
-            const db = getFirestore(app);
-            const profile = {
-                email: user.email,
-                ...(user.displayName ? { displayName: user.displayName } : {}),
-                lastLoginAt: serverTimestamp()
-            };
-
-            if (getAdditionalUserInfo(credential)?.isNewUser) {
-                profile.createdAt = serverTimestamp();
-            }
-
-            await setDoc(doc(db, "users", user.uid), profile, { merge: true });
-        } catch (error) {
-            profileSyncFailed = true;
-            console.error("Google sign-in succeeded, but the profile could not be saved:", error);
-        }
-
-        window.location.assign(profileSyncFailed ? "You.html?profile-sync=failed" : "You.html");
+        await signInWithPopup(auth, new GoogleAuthProvider());
+        window.location.assign(getPostLoginUrl());
     } catch (error) {
         console.error("Google sign-in failed:", error);
         showMessage(getAuthErrorMessage(error), true);
     } finally {
         submitButton.disabled = false;
         googleSignInButton.disabled = false;
+        guestSignInButton.disabled = false;
         googleButtonLabel.textContent = "Continue with Google";
+    }
+});
+
+guestSignInButton.addEventListener("click", async () => {
+    showMessage("");
+
+    if (!hasFirebaseConfig()) {
+        showMessage("Add your Firebase web app settings in firebase-config.js to enable sign-in.", true);
+        return;
+    }
+
+    submitButton.disabled = true;
+    googleSignInButton.disabled = true;
+    guestSignInButton.disabled = true;
+    guestSignInButton.lastElementChild.textContent = "Starting…";
+
+    try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        await signInAnonymously(auth);
+        window.location.assign(getPostLoginUrl());
+    } catch (error) {
+        console.error("Guest sign-in failed:", error);
+        showMessage(error.code === "auth/operation-not-allowed"
+            ? "Guest sign-in is disabled. Enable Anonymous sign-in in Firebase Authentication settings."
+            : getAuthErrorMessage(error), true);
+    } finally {
+        submitButton.disabled = false;
+        googleSignInButton.disabled = false;
+        guestSignInButton.disabled = false;
+        guestSignInButton.lastElementChild.textContent = "→";
     }
 });
