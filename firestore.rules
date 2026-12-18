@@ -10,6 +10,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'email',
           'displayName',
+          'photoURL',
+          'theme',
           'createdAt',
           'lastLoginAt'
         ])
@@ -21,6 +23,17 @@ service cloud.firestore {
             request.resource.data.displayName is string
             && request.resource.data.displayName.size() <= 80
           )
+        )
+        && (
+          !request.resource.data.keys().hasAny(['photoURL'])
+          || (
+            request.resource.data.photoURL is string
+            && request.resource.data.photoURL.size() <= 2048
+          )
+        )
+        && (
+          !request.resource.data.keys().hasAny(['theme'])
+          || request.resource.data.theme in ['dark', 'light']
         )
         && (
           !request.resource.data.keys().hasAny(['createdAt'])
