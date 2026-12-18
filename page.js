@@ -1,5 +1,14 @@
 //Using In header 
 
+try {
+  const savedTheme = window.localStorage.getItem("agfilms-theme");
+  if (savedTheme === "light" || savedTheme === "dark") {
+    document.documentElement.dataset.theme = savedTheme;
+  }
+} catch (error) {
+  console.error("Could not load the saved appearance preference:", error);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     
     const header = document.getElementById("glassHeader");
@@ -223,6 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (index < 0) return;
 
+        e.preventDefault();
         dragging = true;
         moved = false;
         startX = e.clientX;
@@ -260,6 +270,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const x = e.clientX - navRect.left - width / 2;
 
+        waterDrop.style.transition =
+            "transform 0.16s cubic-bezier(.22,1,.36,1), width 0.3s ease";
         waterDrop.style.transform =
             `translate3d(${x}px,0,0)`;
     });
@@ -445,52 +457,11 @@ document.querySelectorAll(".nav-link").forEach(link => {
 
 //icon🔺
 
-//mouse cursor drag fuck🖕
-
 document.addEventListener("DOMContentLoaded", () => {
     const navbar = document.querySelector(".liquid-navbar");
     const bubble = document.querySelector(".water-drop-bubble");
     
     if (!navbar || !bubble) return;
-    
-    let dragging = false;
-    let pointerId = null;
-    
-    navbar.addEventListener("pointerdown", (e) => {
-        if (!e.target.closest(".nav-link")) return;
-        
-        dragging = true;
-        pointerId = e.pointerId;
-        
-        navbar.setPointerCapture(pointerId);
-        navbar.classList.add("is-dragging");
-        bubble.style.transition = "none";
-    });
-    
-    navbar.addEventListener("pointermove", (e) => {
-        if (!dragging || e.pointerId !== pointerId) return;
-        
-        const navRect = navbar.getBoundingClientRect();
-        const width = bubble.offsetWidth;
-        
-        const x = e.clientX - navRect.left - width / 2;
-        
-        bubble.style.transform = `translate3d(${x}px, -0%, 0)`;
-    });
-    
-    function stopDragging(e) {
-        if (!dragging || e.pointerId !== pointerId) return;
-        
-        dragging = false;
-        pointerId = null;
-        
-        navbar.classList.remove("is-dragging");
-        bubble.style.transition =
-            "transform 0.35s cubic-bezier(.22,1,.36,1), width 0.35s ease";
-    }
-    
-    navbar.addEventListener("pointerup", stopDragging);
-    navbar.addEventListener("pointercancel", stopDragging);
 
     navbar.addEventListener("transitionend", (event) => {
         if (
@@ -507,11 +478,8 @@ document.addEventListener("DOMContentLoaded", () => {
                   (itemRect.width - bubble.offsetWidth) / 2;
 
         bubble.style.transform = `translate3d(${x}px, 0, 0)`;
-        bubble.style.opacity = "1";
     });
 });
-
-//mouse cursor drag fuck🖕
 
 
 //Desktop Mode Automatic Change 
@@ -641,7 +609,9 @@ function animateGlass() {
   requestAnimationFrame(animateGlass);
 }
 
-animateGlass();
+if (!document.body.classList.contains("service-page")) {
+  animateGlass();
+}
  
 // Animate SVG liquid distortion
 
@@ -664,5 +634,11 @@ function liquidAnimation() {
   requestAnimationFrame(liquidAnimation);
 }
 
-liquidAnimation();
+if (!document.body.classList.contains("service-page")) {
+  liquidAnimation();
+}
+
+import("./nav-profile.js").catch((error) => {
+  console.error("Could not load the navigation profile photo:", error);
+});
   
